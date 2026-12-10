@@ -122,8 +122,8 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
     public void loop() {
         // Left stick: drive and strafe. Right stick: turn.
         mecanumDrive(
-                gamepad1.left_stick_x,
-                -gamepad1.left_stick_y,
+                -gamepad1.left_stick_x,
+                 gamepad1.left_stick_y,
                 -gamepad1.right_stick_x
         );
 
