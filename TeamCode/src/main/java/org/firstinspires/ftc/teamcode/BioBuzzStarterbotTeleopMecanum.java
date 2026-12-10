@@ -153,6 +153,10 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
             intakePower -= 0.5;
         }
 
+        if (intakePower < 0) {
+                windmillServo.setPower(-1.0);
+        }
+
         intakePower = Math.max(-1.0, Math.min(1.0, intakePower));
 
         intake.setPower(intakePower);
