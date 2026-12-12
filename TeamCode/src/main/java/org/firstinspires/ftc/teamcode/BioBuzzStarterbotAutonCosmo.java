@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-@Autonomous(name = "BioBuzz StarterBot Cosmo Auto")
+@Autonomous(name = "BioBuzz Cosmo Auto")
 public class BioBuzzStarterbotAutonCosmo extends LinearOpMode {
 
     // Hardware declarations

@@ -34,206 +34,187 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 @TeleOp(name = "Mec BioBuzz StarterBot Teleop", group = "StarterBot")
 public class BioBuzzStarterbotTeleopMecanum extends OpMode {
 
-    private DcMotor leftFrontDrive;
-    private DcMotor leftBackDrive;
-    private DcMotor rightFrontDrive;
-    private DcMotor rightBackDrive;
+        private DcMotor leftFrontDrive;
+        private DcMotor leftBackDrive;
+        private DcMotor rightFrontDrive;
+        private DcMotor rightBackDrive;
 
-    private DcMotorEx launcher;
-    private DcMotor intake;
+        private DcMotorEx launcher;
+        private DcMotor intake;
 
-    private CRServo leftIntakeServo;
-    private CRServo rightIntakeServo;
-    private CRServo windmillServo;
+        private CRServo leftIntakeServo;
+        private CRServo rightIntakeServo;
+        private CRServo windmillServo;
 
-    private static final double LAUNCHER_TARGET_VELOCITY = 1380;
-    private static final double LAUNCHER_MIN_VELOCITY = 1360;
+        private static final double LAUNCHER_TARGET_VELOCITY = 1380;
+        private static final double LAUNCHER_MIN_VELOCITY = 1360;
 
-    private double leftFrontPower;
-    private double rightFrontPower;
-    private double leftBackPower;
-    private double rightBackPower;
+        private double leftFrontPower;
+        private double rightFrontPower;
+        private double leftBackPower;
+        private double rightBackPower;
 
-    @Override
-    public void init() {
-        leftFrontDrive =
-                hardwareMap.get(DcMotor.class, "left_front_drive");
-        leftBackDrive =
-                hardwareMap.get(DcMotor.class, "left_back_drive");
-        rightFrontDrive =
-                hardwareMap.get(DcMotor.class, "right_front_drive");
-        rightBackDrive =
-                hardwareMap.get(DcMotor.class, "right_back_drive");
+        @Override
+        public void init() {
+                leftFrontDrive = hardwareMap.get(DcMotor.class, "left_front_drive");
+                leftBackDrive = hardwareMap.get(DcMotor.class, "left_back_drive");
+                rightFrontDrive = hardwareMap.get(DcMotor.class, "right_front_drive");
+                rightBackDrive = hardwareMap.get(DcMotor.class, "right_back_drive");
 
-        intake = hardwareMap.get(DcMotor.class, "intake");
-        launcher = hardwareMap.get(DcMotorEx.class, "launcher");
+                intake = hardwareMap.get(DcMotor.class, "intake");
+                launcher = hardwareMap.get(DcMotorEx.class, "launcher");
 
-        leftIntakeServo =
-                hardwareMap.get(CRServo.class, "left_intake_servo");
-        rightIntakeServo =
-                hardwareMap.get(CRServo.class, "right_intake_servo");
-        windmillServo =
-                hardwareMap.get(CRServo.class, "windmillServo");
+                leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
+                rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
+                windmillServo = hardwareMap.get(CRServo.class, "windmillServo");
 
-        // These directions depend on your drivetrain assembly.
-        leftFrontDrive.setDirection(DcMotorSimple.Direction.REVERSE);
-        leftBackDrive.setDirection(DcMotorSimple.Direction.REVERSE);
-        rightFrontDrive.setDirection(DcMotorSimple.Direction.FORWARD);
-        rightBackDrive.setDirection(DcMotorSimple.Direction.FORWARD);
+                // These directions depend on your drivetrain assembly.
+                leftFrontDrive.setDirection(DcMotorSimple.Direction.FORWARD);
+                leftBackDrive.setDirection(DcMotorSimple.Direction.REVERSE);
+                rightFrontDrive.setDirection(DcMotorSimple.Direction.FORWARD);
+                rightBackDrive.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        DcMotor[] driveMotors = {
-                leftFrontDrive,
-                leftBackDrive,
-                rightFrontDrive,
-                rightBackDrive
-        };
+                DcMotor[] driveMotors = {
+                                leftFrontDrive,
+                                leftBackDrive,
+                                rightFrontDrive,
+                                rightBackDrive
+                };
 
-        for (DcMotor motor : driveMotors) {
-            motor.setPower(0);
-            motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-            motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+                for (DcMotor motor : driveMotors) {
+                        motor.setPower(0);
+                        motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+                        motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+                }
+
+                intake.setPower(0);
+                intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+                intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+                launcher.setPower(0);
+                launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+                launcher.setPIDFCoefficients(
+                                DcMotor.RunMode.RUN_USING_ENCODER,
+                                new PIDFCoefficients(40, 0, 0, 12.5));
+                launcher.setVelocity(0);
+
+                leftIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
+                rightIntakeServo.setDirection(DcMotorSimple.Direction.FORWARD);
+                windmillServo.setDirection(DcMotorSimple.Direction.REVERSE);
+
+                leftIntakeServo.setPower(0);
+                rightIntakeServo.setPower(0);
+                windmillServo.setPower(0);
+
+                telemetry.addData("Status", "Ready");
+                telemetry.update();
         }
 
-        intake.setPower(0);
-        intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        @Override
+        public void loop() {
+                // Left stick: drive and strafe. Right stick: turn.
+                mecanumDrive(
+                                -gamepad1.left_stick_y,
+                                gamepad1.left_stick_x,
+                                gamepad1.right_stick_x);
 
-        launcher.setPower(0);
-        launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        launcher.setPIDFCoefficients(
-                DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(40, 0, 0, 12.5)
-        );
-        launcher.setVelocity(0);
+                double intakePower = gamepad1.left_trigger - gamepad1.right_trigger;
 
-        leftIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
-        rightIntakeServo.setDirection(DcMotorSimple.Direction.FORWARD);
-        windmillServo.setDirection(DcMotorSimple.Direction.REVERSE);
+                // Hold right bumper to spin the launcher.
+                boolean launcherOn = gamepad1.right_bumper;
 
-        leftIntakeServo.setPower(0);
-        rightIntakeServo.setPower(0);
-        windmillServo.setPower(0);
+                launcher.setVelocity(
+                                launcherOn ? LAUNCHER_TARGET_VELOCITY : 1);
 
-        telemetry.addData("Status", "Ready");
-        telemetry.update();
-    }
+                double launcherVelocity = launcher.getVelocity();
 
-    @Override
-    public void loop() {
-        // Left stick: drive and strafe. Right stick: turn.
-        mecanumDrive(
-                -gamepad1.left_stick_x,
-                 gamepad1.left_stick_y,
-                -gamepad1.right_stick_x
-        );
+                boolean launcherReady = launcherOn
+                                && launcherVelocity >= LAUNCHER_MIN_VELOCITY;
 
-        double intakePower =
-                gamepad1.left_trigger - gamepad1.right_trigger;
+                // Left bumper manually runs the feeder.
+                // Right bumper feeds automatically once the launcher is ready.
+                boolean feed = gamepad1.left_bumper || launcherReady;
 
-        // Hold right bumper to spin the launcher.
-        boolean launcherOn = gamepad1.right_bumper;
+                windmillServo.setPower(feed ? 1.0 : 0.0);
 
-        launcher.setVelocity(
-                launcherOn ? LAUNCHER_TARGET_VELOCITY : 1
-        );
+                if (feed) {
+                        intakePower -= 0.5;
+                }
 
-        double launcherVelocity = launcher.getVelocity();
+                if (intakePower > 0) {
+                        windmillServo.setPower(-1.0);
+                }
 
-        boolean launcherReady =
-                launcherOn
-                && launcherVelocity >= LAUNCHER_MIN_VELOCITY;
+                intakePower = Math.max(-1.0, Math.min(1.0, intakePower));
 
-        // Left bumper manually runs the feeder.
-        // Right bumper feeds automatically once the launcher is ready.
-        boolean feed = gamepad1.left_bumper || launcherReady;
+                intake.setPower(intakePower);
+                leftIntakeServo.setPower(intakePower);
+                rightIntakeServo.setPower(intakePower);
 
-        windmillServo.setPower(feed ? 1.0 : 0.0);
-
-        if (feed) {
-            intakePower -= 0.5;
+                telemetry.addData("Front wheels", "L %.2f | R %.2f",
+                                leftFrontPower, rightFrontPower);
+                telemetry.addData("Back wheels", "L %.2f | R %.2f",
+                                leftBackPower, rightBackPower);
+                telemetry.addData("Launcher velocity", "%.0f", launcherVelocity);
+                telemetry.addData("Launcher ready", launcherReady);
+                telemetry.addData("Windmill running", feed);
+                telemetry.addData("Intake power", "%.2f", intakePower);
+                telemetry.update();
         }
 
-        if (intakePower < 0) {
-                windmillServo.setPower(-1.0);
+        private void mecanumDrive(
+                        double forward,
+                        double strafe,
+                        double rotate) {
+                forward = deadband(forward);
+                strafe = deadband(strafe);
+                rotate = deadband(rotate);
+
+                // Hold A for slower, precise movement.
+                double speed = gamepad1.a ? 0.35 : 0.75;
+
+                double denominator = Math.max(
+                                Math.abs(forward)
+                                                + Math.abs(strafe)
+                                                + Math.abs(rotate),
+                                1.0);
+
+                leftFrontPower = (forward + strafe + rotate) / denominator * speed;
+                rightFrontPower = (forward - strafe - rotate) / denominator * speed;
+                leftBackPower = (forward - strafe + rotate) / denominator * speed;
+                rightBackPower = (forward + strafe - rotate) / denominator * speed;
+
+                leftFrontDrive.setPower(leftFrontPower);
+                rightFrontDrive.setPower(rightFrontPower);
+                leftBackDrive.setPower(leftBackPower);
+                rightBackDrive.setPower(rightBackPower);
         }
 
-        intakePower = Math.max(-1.0, Math.min(1.0, intakePower));
+        private double deadband(double value) {
+                double threshold = 0.05;
 
-        intake.setPower(intakePower);
-        leftIntakeServo.setPower(intakePower);
-        rightIntakeServo.setPower(intakePower);
+                if (Math.abs(value) <= threshold) {
+                        return 0;
+                }
 
-        telemetry.addData("Front wheels", "L %.2f | R %.2f",
-                leftFrontPower, rightFrontPower);
-        telemetry.addData("Back wheels", "L %.2f | R %.2f",
-                leftBackPower, rightBackPower);
-        telemetry.addData("Launcher velocity", "%.0f", launcherVelocity);
-        telemetry.addData("Launcher ready", launcherReady);
-        telemetry.addData("Windmill running", feed);
-        telemetry.addData("Intake power", "%.2f", intakePower);
-        telemetry.update();
-    }
-
-    private void mecanumDrive(
-            double forward,
-            double strafe,
-            double rotate
-    ) {
-        forward = deadband(forward);
-        strafe = deadband(strafe);
-        rotate = deadband(rotate);
-
-        // Hold A for slower, precise movement.
-        double speed = gamepad1.a ? 0.35 : 0.75;
-
-        double denominator = Math.max(
-                Math.abs(forward)
-                        + Math.abs(strafe)
-                        + Math.abs(rotate),
-                1.0
-        );
-
-        leftFrontPower =
-                (forward + strafe + rotate) / denominator * speed;
-        rightFrontPower =
-                (forward - strafe + rotate) / denominator * speed;
-        leftBackPower =
-                (forward - strafe - rotate) / denominator * speed;
-        rightBackPower =
-                (forward + strafe - rotate) / denominator * speed;
-
-        leftFrontDrive.setPower(leftFrontPower);
-        rightFrontDrive.setPower(rightFrontPower);
-        leftBackDrive.setPower(leftBackPower);
-        rightBackDrive.setPower(rightBackPower);
-    }
-
-    private double deadband(double value) {
-        double threshold = 0.05;
-
-        if (Math.abs(value) <= threshold) {
-            return 0;
+                return Math.copySign(
+                                (Math.abs(value) - threshold) / (1.0 - threshold),
+                                value);
         }
 
-        return Math.copySign(
-                (Math.abs(value) - threshold) / (1.0 - threshold),
-                value
-        );
-    }
+        @Override
+        public void stop() {
+                leftFrontDrive.setPower(0);
+                leftBackDrive.setPower(0);
+                rightFrontDrive.setPower(0);
+                rightBackDrive.setPower(0);
 
-    @Override
-    public void stop() {
-        leftFrontDrive.setPower(0);
-        leftBackDrive.setPower(0);
-        rightFrontDrive.setPower(0);
-        rightBackDrive.setPower(0);
+                launcher.setVelocity(0);
+                launcher.setPower(0);
+                intake.setPower(0);
 
-        launcher.setVelocity(0);
-        launcher.setPower(0);
-        intake.setPower(0);
-
-        leftIntakeServo.setPower(0);
-        rightIntakeServo.setPower(0);
-        windmillServo.setPower(0);
-    }
+                leftIntakeServo.setPower(0);
+                rightIntakeServo.setPower(0);
+                windmillServo.setPower(0);
+        }
 }
